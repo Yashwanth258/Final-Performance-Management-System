@@ -579,7 +579,7 @@ export const TrainerDashboard: React.FC<TrainerDashboardProps> = ({ onNavigate }
         </div>
       )}
 
-      {/* Missed Previous Days Work Log Reminder Banner with 7-Day Grace Countdown */}
+      {/* Missed Previous Days Work Log Reminder Banner */}
       {missedPreviousDays.length > 0 && (
         <div className="rounded-2xl border-2 border-rose-300 bg-rose-50/90 p-4 sm:p-5 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
@@ -589,7 +589,7 @@ export const TrainerDashboard: React.FC<TrainerDashboardProps> = ({ onNavigate }
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-xs sm:text-sm font-extrabold text-rose-950">
-                  7-Day Grace Period: Missing Work Log Reminder
+                  Missing Work Log Reminder
                 </h3>
                 <span className="rounded-full bg-rose-200 text-rose-900 text-[10px] font-black px-2.5 py-0.5 border border-rose-300 animate-pulse">
                   {missedPreviousDays.length} {missedPreviousDays.length === 1 ? 'Day Pending' : 'Days Pending'}
@@ -600,7 +600,7 @@ export const TrainerDashboard: React.FC<TrainerDashboardProps> = ({ onNavigate }
                 <strong className="font-bold text-rose-950">
                   {missedPreviousDays.map(m => `${m.label} (${m.dayName})`).join(' and ')}
                 </strong>
-                . You have a strict 7-day grace window to submit your daily attendance and workload logs.
+                . Please submit your daily attendance and workload logs at your convenience.
               </p>
             </div>
           </div>
@@ -617,9 +617,6 @@ export const TrainerDashboard: React.FC<TrainerDashboardProps> = ({ onNavigate }
               >
                 <PlusCircle className="h-3.5 w-3.5" />
                 <span>Fill {m.label}</span>
-                <span className="bg-rose-800 text-rose-100 text-[10px] px-1.5 py-0.2 rounded-md font-semibold">
-                  {m.daysRemaining > 0 ? `${m.daysRemaining}d left` : 'Last day!'}
-                </span>
               </button>
             ))}
           </div>

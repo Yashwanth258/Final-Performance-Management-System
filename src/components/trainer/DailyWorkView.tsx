@@ -177,15 +177,9 @@ export const DailyWorkView: React.FC = () => {
   const [targetWeekOnMonthChange, setTargetWeekOnMonthChange] = useState<'first' | 'last' | null>(null);
   const [calendarDisplayMode, setCalendarDisplayMode] = useState<'calendar' | 'weekly'>('calendar');
 
-  // Allowed date window: strictly up to 7 days in the past (grace window), capped by registration date
+  // Allowed date window: any past date from registration date onwards (no 7-day limit)
   const minAllowedDate = useMemo(() => {
-    const d = new Date();
-    d.setDate(d.getDate() - 7);
-    const min7DaysAgo = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    if (userRegDateStr && userRegDateStr > min7DaysAgo) {
-      return userRegDateStr;
-    }
-    return min7DaysAgo;
+    return userRegDateStr || undefined;
   }, [userRegDateStr]);
 
   // Helper to compute total hours from any set of inputs (strictly capped at 12 hours max)
@@ -895,19 +889,6 @@ export const DailyWorkView: React.FC = () => {
         message: 'You cannot log attendance or work hours for future dates.',
         type: 'warning',
         duration: 4000
-      });
-      return;
-    }
-    const todayDate = new Date(todayStr + 'T00:00:00');
-    const targetDate = new Date(dateStr + 'T00:00:00');
-    const diffMs = todayDate.getTime() - targetDate.getTime();
-    const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
-    if (diffDays > 7) {
-      addToast({
-        title: '7-Day Grace Window Expired',
-        message: `Attendance for ${dateStr} is older than 7 days. Logs can only be filled within the 7-day grace period.`,
-        type: 'warning',
-        duration: 5000
       });
       return;
     }
@@ -1894,7 +1875,7 @@ export const DailyWorkView: React.FC = () => {
         </div>
       </div>
 
-      {/* 7-Day Grace Window Missed Logs Banner */}
+      {/* Recent Missed Logs Banner */}
       {missedPreviousDays.length > 0 && (
         <div className="rounded-2xl border-2 border-rose-300 bg-rose-50/90 p-4 sm:p-5 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
@@ -1904,7 +1885,7 @@ export const DailyWorkView: React.FC = () => {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h4 className="text-xs sm:text-sm font-extrabold text-rose-950">
-                  7-Day Grace Period: Pending Missed Work Logs
+                  Pending Missed Work Logs
                 </h4>
                 <span className="rounded-full bg-rose-200 text-rose-900 text-[10px] font-black px-2.5 py-0.5 border border-rose-300 animate-pulse">
                   {missedPreviousDays.length} {missedPreviousDays.length === 1 ? 'Unlogged Day' : 'Unlogged Days'}
@@ -1915,7 +1896,7 @@ export const DailyWorkView: React.FC = () => {
                 <strong className="font-bold text-rose-950">
                   {missedPreviousDays.map(m => `${m.label} (${m.dayName})`).join(', ')}
                 </strong>
-                . Instructors have a strict <strong>7-day grace window</strong> to backfill forgotten records. Click any day below to submit attendance before it expires.
+                . Click any day below or choose any past date on the calendar to submit your log.
               </p>
             </div>
           </div>
@@ -1930,9 +1911,6 @@ export const DailyWorkView: React.FC = () => {
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Fill {m.label}</span>
-                <span className="bg-rose-800/80 text-rose-100 text-[10px] px-1.5 py-0.2 rounded-md font-semibold">
-                  {m.daysRemaining > 0 ? `${m.daysRemaining}d left` : 'Last day!'}
-                </span>
               </button>
             ))}
           </div>
@@ -2305,11 +2283,6 @@ export const DailyWorkView: React.FC = () => {
                               <span className="h-1.5 w-1.5 rounded-full bg-rose-600 animate-ping shrink-0" />
                               <span>You haven't filled the daily log</span>
                             </div>
-                            {cell.isWithinGrace && (
-                              <div className="text-[8px] font-bold text-rose-700 bg-rose-200/60 px-1 py-0.5 rounded-sm">
-                                {cell.remainingGraceDays > 0 ? `${cell.remainingGraceDays} days left to fill` : 'Last day to submit!'}
-                              </div>
-                            )}
                           </div>
                         ) : isLeave ? (
                           <div className="rounded-lg bg-purple-100/70 p-1.5 border border-purple-200 text-left space-y-0.5">
@@ -2756,16 +2729,9 @@ export const DailyWorkView: React.FC = () => {
                                         <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
                                         Missed Work Log (6.0h Deficit)
                                       </span>
-                                      {d.isWithinGrace && (
-                                        <span className="bg-rose-600 text-white text-[9px] px-1.5 py-0.5 rounded-sm font-black animate-pulse">
-                                          {d.remainingGraceDays > 0 ? `${d.remainingGraceDays} Days Left` : 'Last Day!'}
-                                        </span>
-                                      )}
                                     </div>
                                     <p className="text-[11px] text-rose-800 font-semibold leading-tight">
-                                      {d.isWithinGrace
-                                        ? `⚠️ ${d.remainingGraceDays} days remaining in the 7-day grace window to fill this log.`
-                                        : '7-Day grace window has expired for this past date.'}
+                                      Daily work log has not been submitted for this date yet.
                                     </p>
                                     <p className="text-[10px] text-rose-600 font-bold underline cursor-pointer">
                                       👉 Click this red bar to open log form and submit attendance now
